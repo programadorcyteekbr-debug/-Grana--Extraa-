@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GranaExtra</title>
+<style>
+body{font-family:Arial;background:#020b1a;color:#fff;margin:0}
+.box{max-width:420px;margin:40px auto;padding:20px;background:#0c1b33;border-radius:16px}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none}
+button{background:#00e5ff;font-weight:bold}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="box" id="login">
+  <h2>Login</h2>
+  <input id="user" placeholder="Usuário">
+  <input id="pass" type="password" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+  <button onclick="showRegister()">Cadastrar</button>
+</div>
+
+<div class="box hidden" id="register">
+  <h2>Cadastro</h2>
+  <input id="ruser" placeholder="Usuário">
+  <input id="rpass" type="password" placeholder="Senha">
+  <button onclick="register()">Criar conta</button>
+</div>
+
+<div class="box hidden" id="app">
+  <h2>Carteira</h2>
+  <p id="saldo"></p>
+  <input id="to" placeholder="Enviar para (usuário)">
+  <input id="valor" type="number" placeholder="Valor">
+  <button onclick="transfer()">Transferir</button>
+  <button onclick="logout()">Sair</button>
+</div>
+
+<script>
+const API = "http://SEU_SERVIDOR:3000"; // troque pelo endereço real
+let usuario = "";
+
+function showRegister(){
+  login.classList.add("hidden");
+  register.classList.remove("hidden");
+}
+
+function login(){
+  fetch(API+"/login",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({user:user.value, pass:pass.value})
+  })
+  .then(r=>{
+    if(!r.ok) throw 0;
+    return r.json();
+  })
+  .then(d=>{
+    usuario=d.user;
+    saldo.innerText="Saldo: "+d.saldo;
+    login.classList.add("hidden");
+    app.classList.remove("hidden");
+  })
+  .catch(()=>alert("Erro no login"));
+}
+
+function register(){
+  fetch(API+"/register",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({user:ruser.value, pass:rpass.value})
+  })
+  .then(r=>r.text())
+  .then(msg=>alert(msg))
+  .catch(()=>alert("Erro no cadastro"));
+}
+
+function transfer(){
+  saldo.innerText="Processando transferência...";
+  fetch(API+"/transfer",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({from:usuario, to:to.value, valor:valor.value})
+  })
+  .then(r=>r.text())
+  .then(msg=>{
+    setTimeout(()=>{
+      alert(msg);
+      location.reload();
+    },2000); // ⏱️ 2 segundos
+  });
+}
+
+function logout(){ location.reload(); }
+</script>
+</body>
+</html>
